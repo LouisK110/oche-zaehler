@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="180!">
 <title>180!</title>
-<meta name="claude:search" content="Darts-Zähler zum Eintippen für Steel-Darts zu Hause, mit Comic-Bildern der beiden Spieler. Man stellt 301, 501, 701 oder Cricket ein, wählt Double In, Double Out oder Master Out, Spieleranzahl, Namen, Legs und wer beginnt, und tippt jeden Pfeil auf großen Tasten ein. Zeigt Restpunkte, Checkout-Wege, Bust, Average und Cricket-Markierungen auf dunklem Grund mit Dartscheiben-Farben. Ähnlich wie eine Darts-Scorer-App.">
+<meta name="claude:search" content="Darts-Zähler zum Eintippen für Steel-Darts zu Hause, mit Comic-Bildern der beiden Spieler und einer Statistik der gewonnenen Spiele pro Spielart. Man stellt 301, 501, 701 oder Cricket ein, wählt Double In, Double Out oder Master Out, Spieleranzahl, Namen, Legs und wer beginnt, und tippt jeden Pfeil auf großen Tasten ein. Zeigt Restpunkte, Checkout-Wege, Bust, Average und Cricket-Markierungen auf dunklem Grund mit Dartscheiben-Farben. Ähnlich wie eine Darts-Scorer-App.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -57,6 +57,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .num{display:flex;align-items:center;gap:12px}
 .num button{width:50px;height:50px;border-radius:12px;background:var(--pan);border:2px solid var(--line);font-size:24px;font-weight:700}
 .num output{font:700 30px var(--d);min-width:1.4em;text-align:center}
+#stats{border-top:1px solid var(--line);padding-top:22px}
+.sp{display:grid;gap:12px}
+.sr{background:var(--pan);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.sh{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.sh .av{width:44px;height:44px}
+.sh .tot{margin-left:auto;font:700 34px/1 var(--d);color:var(--red)}
+.sh small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.sm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.sm div{background:var(--pan2);border-radius:10px;padding:6px 4px;text-align:center;font-size:13px;color:var(--mut)}
+.sm b{display:block;font:700 26px/1.1 var(--d);color:var(--ink)}
+.duel{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:6px;background:var(--pan2)}
+.duel span{height:100%}
+.dl{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.hist{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.hist b{color:var(--ink)}
+.empty{color:var(--mut);margin:0}
+#statReset{justify-self:start;min-height:44px;padding:0 14px;border-radius:10px;background:var(--pan);border:1px solid var(--line);font-weight:600;color:var(--mut)}
 #go{min-height:62px;border-radius:14px;background:var(--grn);font:700 26px var(--d)}
 .resume[hidden]{display:none}
 .resume{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--pan);border:2px solid var(--grn);border-radius:14px;padding:12px 14px}
@@ -94,6 +111,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
   </div>
   <div class="f"><h2>Wer beginnt?</h2><div class="seg" id="sStart"></div></div>
   <button id="go" type="button">Spiel starten</button>
+  <div class="f" id="stats"><h2>Statistik: gewonnene Spiele</h2>
+    <div id="statBody"></div>
+  </div>
 </div>
 </section>
 
@@ -255,7 +275,7 @@ function newGame(S,starter){
   const n=S.n,x=S.mode!=='cricket';
   const G={mode:x?'x01':'cricket',start:x?+S.mode:0,inR:S.inR,outR:S.outR,pts:S.cPts==='1',legsToWin:+S.legs,
     p:S.names.slice(0,n).map((s,i)=>({name:(s||'').trim()||'Spieler '+(i+1),av:(S.av||[])[i]||'',legs:0,rest:0,isIn:true,marks:{},score:0,st:{d:0,pts:0,hi:0,t180:0,ton:0,co:0,mk:0}})),
-    first:starter,legNo:0,cur:starter,over:false,win:-1,last:null,turn:null};
+    id:Date.now()+'-'+Math.random().toString(36).slice(2,7),first:starter,legNo:0,cur:starter,over:false,win:-1,last:null,turn:null};
   resetLeg(G);return G;
 }
 function resetLeg(G){
@@ -361,6 +381,7 @@ function renderSetup(){
   }
   nm.querySelectorAll('[data-av]').forEach(b=>{const k=S.av[+b.dataset.av]||'';b.innerHTML=AV[k]||String(+b.dataset.av+1)});
   renderStarter();
+  renderStats();
   const run=G&&!G.over;$('resume').hidden=!run;
   if(run)$('resTxt').textContent='Ein Spiel läuft noch: '+G.p.map(p=>p.name).join(' gegen ')+'.';
 }
@@ -381,6 +402,38 @@ function begin(starter){
 }
 $('go').addEventListener('click',()=>begin(S.starter==='r'?Math.floor(Math.random()*S.n):Math.min(+S.starter,S.n-1)));
 
+
+/* Statistik */
+const SKEY='180-statistik-v1';
+let ST=[];
+try{const v=JSON.parse(localStorage.getItem(SKEY)||'[]');if(Array.isArray(v))ST=v}catch(e){}
+function saveST(){try{localStorage.setItem(SKEY,JSON.stringify(ST))}catch(e){}}
+function syncStats(){
+  if(!G)return;
+  if(!G.id)G.id=Date.now()+'-old';
+  const i=ST.findIndex(r=>r.id===G.id);
+  if(G.over&&i<0){const d=new Date();ST.push({id:G.id,t:d.getTime(),mode:G.mode==='x01'?String(G.start):'cricket',players:G.p.map(p=>p.name),av:G.p.map(p=>p.av||''),winner:G.p[G.win].name});saveST()}
+  else if(!G.over&&i>=0){ST.splice(i,1);saveST()}
+}
+const MODES=[['301','301'],['501','501'],['701','701'],['cricket','Cricket']];
+function renderStats(){
+  const el=$('statBody');
+  if(!ST.length){el.innerHTML='<p class="empty">Noch keine Spiele beendet. Jeder Sieg wird hier gezählt, nach Spielart getrennt.</p>';return}
+  const P={};
+  for(const r of ST)r.players.forEach((n,i)=>{const k=n.toLowerCase();P[k]=P[k]||{name:n,av:r.av?.[i]||'',w:{},g:0,wt:0};P[k].g++;if(r.av?.[i])P[k].av=r.av[i];if(r.winner===n){P[k].w[r.mode]=(P[k].w[r.mode]||0)+1;P[k].wt++}});
+  const ps=Object.values(P).sort((a,b)=>b.wt-a.wt||b.g-a.g);
+  let h='<div class="sp">'+ps.map(p=>`<div class="sr"><div class="sh">${AV[p.av]?'<span class="av">'+AV[p.av]+'</span>':''}<span>${esc(p.name)}<small>${p.wt} von ${p.g} Spielen gewonnen</small></span><span class="tot">${p.wt}</span></div><div class="sm">${MODES.map(([k,l])=>`<div><b>${p.w[k]||0}</b>${l}</div>`).join('')}</div></div>`).join('')+'</div>';
+  if(ps.length>=2){
+    const a=ps[0],b=ps[1],duel=ST.filter(r=>r.players.length===2&&r.players.some(n=>n.toLowerCase()===a.name.toLowerCase())&&r.players.some(n=>n.toLowerCase()===b.name.toLowerCase()));
+    if(duel.length){const wa=duel.filter(r=>r.winner.toLowerCase()===a.name.toLowerCase()).length,wb=duel.length-wa;
+      h+=`<div class="sr"><div class="dl"><span>${esc(a.name)} ${wa}</span><span style="color:var(--mut);font-weight:600">Direkter Vergleich</span><span>${wb} ${esc(b.name)}</span></div><div class="duel"><span style="width:${wa/duel.length*100}%;background:var(--red)"></span><span style="width:${wb/duel.length*100}%;background:var(--grn)"></span></div></div>`}
+  }
+  const last=ST.slice(-5).reverse();
+  h+='<div><h2 style="font:500 17px/1.2 var(--d);color:var(--mut);margin:6px 0 6px">Letzte Spiele</h2><ul class="hist">'+last.map(r=>{const d=new Date(r.t);return`<li>${d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})} · ${r.mode==='cricket'?'Cricket':r.mode} · <b>${esc(r.winner)}</b> gewinnt${r.players.length>1?' gegen '+esc(r.players.filter(n=>n!==r.winner).join(', ')):''}</li>`}).join('')+'</ul></div>';
+  h+='<button id="statReset" type="button">Statistik zurücksetzen</button>';
+  el.innerHTML=h;
+}
+$('statBody').addEventListener('click',e=>{if(e.target.id!=='statReset')return;$('dlgT').textContent='Ganze Statistik löschen? Das kann man nicht rückgängig machen.';$('dlgYes').textContent='Statistik löschen';$('dlg').dataset.act='stats';$('dlg').hidden=false;$('dlgNo').focus()});
 /* Spiel */
 const OUT_L={straight:'Straight Out',double:'Double Out',master:'Master Out'};
 const mark=k=>k<1?'':`<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-label="${Math.min(k,3)} Treffer">${'<line x1="9" y1="27" x2="27" y2="9"/>'+(k>=2?'<line x1="9" y1="9" x2="27" y2="27"/>':'')+(k>=3?'<circle cx="18" cy="18" r="15" stroke-width="3.2"/>':'')}</svg>`;
@@ -389,6 +442,7 @@ const mpr=p=>p.st.d?(p.st.mk/p.st.d*3).toFixed(2):'0.00';
 const legTxt=p=>G.legsToWin>1?'Legs '+p.legs:'';
 function renderGame(){
   if(!G)return show('setup');
+  syncStats();
   const x=G.mode==='x01',n=G.p.length,cur=G.p[G.cur],t=G.turn,lt=G.legsToWin;
   $('info').textContent=(x?G.start+' · '+(G.inR==='double'?'Double In · ':'')+OUT_L[G.outR]:'Cricket '+(G.pts?'mit':'ohne')+' Punkte')+' · '+lt+(lt>1?' Legs':' Leg')+' zum Sieg';
   const sc=$('score');
@@ -461,9 +515,9 @@ function showResult(){
 }
 $('again').addEventListener('click',()=>{const nm=G.p.map(p=>p.name),n=nm.length,st=(G.first+1)%n;S.names=[...nm,'','','',''].slice(0,4);S.av=[...G.p.map(p=>p.av),'','','',''].slice(0,4);S.n=n;begin(st)});
 $('newg').addEventListener('click',()=>{$('res').hidden=true;G=null;U=[];save();show('setup')});
-$('newBtn').addEventListener('click',()=>{if(!G||G.over){G=null;save();show('setup');return}$('dlg').hidden=false;$('dlgNo').focus()});
+$('newBtn').addEventListener('click',()=>{if(!G||G.over){G=null;save();show('setup');return}$('dlgT').textContent='Aktuelles Spiel beenden? Es wird nicht in der Statistik gezählt.';$('dlgYes').textContent='Spiel beenden';$('dlg').dataset.act='game';$('dlg').hidden=false;$('dlgNo').focus()});
 $('dlgNo').addEventListener('click',()=>{$('dlg').hidden=true});
-$('dlgYes').addEventListener('click',()=>{$('dlg').hidden=true;G=null;U=[];save();show('setup')});
+$('dlgYes').addEventListener('click',()=>{$('dlg').hidden=true;if($('dlg').dataset.act==='stats'){ST=[];saveST();renderStats();return}G=null;U=[];save();show('setup')});
 
 function start(d){
   let s=d&&d.S?d:null;
