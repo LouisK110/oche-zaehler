@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="180!">
 <title>180!</title>
-<meta name="claude:search" content="Darts-Zähler zum Eintippen für Steel-Darts zu Hause, mit Comic-Bildern der beiden Spieler und einer Statistik der gewonnenen Spiele pro Spielart. Man stellt 301, 501 oder Cricket ein, wählt Double In, Double Out oder Master Out, Spieleranzahl, Namen, Legs und wer beginnt, und tippt jeden Pfeil ein: zweimal tippen für Double, halten für Triple, mit Ansagen bei 180 und High Finish. Zeigt Restpunkte, Checkout-Wege, Bust, Average und Cricket-Markierungen auf dunklem Grund mit Dartscheiben-Farben. Ähnlich wie eine Darts-Scorer-App.">
+<meta name="claude:search" content="Darts-Zähler zum Eintippen für Steel-Darts zu Hause, mit Comic-Bildern der beiden Spieler und einer Statistik der gewonnenen Spiele pro Spielart. Man stellt 301, 501 oder Cricket ein, wählt Double In, Double Out oder Master Out, Spieleranzahl (bis 8), Namen, Legs und wer beginnt, und tippt jeden Pfeil ein: zweimal tippen für Double, halten für Triple, mit Ansagen bei 180 und High Finish. Zeigt Restpunkte, Checkout-Wege, Bust, Average und Cricket-Markierungen auf dunklem Grund mit Dartscheiben-Farben. Ähnlich wie eine Darts-Scorer-App.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -54,9 +54,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .names label{display:flex;align-items:center;gap:10px;font:700 20px var(--d);color:var(--mut)}
 .avb{width:50px;height:50px;border-radius:50%;overflow:hidden;background:var(--pan);border:2px solid var(--line);flex:none;display:grid;place-items:center;font:700 20px var(--d);color:var(--mut)}
 .names input{flex:1;font:600 16px Inter,sans-serif;min-height:50px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--pan);color:var(--ink)}
-.num{display:flex;align-items:center;gap:12px}
-.num button{width:50px;height:50px;border-radius:12px;background:var(--pan);border:2px solid var(--line);font-size:24px;font-weight:700}
-.num output{font:700 30px var(--d);min-width:1.4em;text-align:center}
+.num{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;gap:10px;background:var(--pan);border:2px solid var(--line);border-radius:14px;padding:6px}
+.num button{width:56px;height:50px;background:var(--pan2)!important;border:0!important;border-radius:12px;background:var(--pan);border:2px solid var(--line);font-size:24px;font-weight:700}
+.num output{font:700 26px var(--d);text-align:center}
+#sStart{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+#sStart button{overflow:hidden;text-overflow:ellipsis;padding:8px}
+.names label{min-height:52px}
 #stats{border-top:1px solid var(--line);padding-top:22px}
 .sp{display:grid;gap:12px}
 .sr{background:var(--pan);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
@@ -132,10 +135,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 #info{flex:1;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb{min-height:44px;padding:0 14px;border-radius:10px;background:var(--pan);border:1px solid var(--line);font-weight:600;font-size:15px}
 .main{flex:1;display:flex;flex-direction:column;min-height:0}
-.left{flex:1;min-height:0;overflow:auto;padding:12px max(3vw,12px)}
+.left{flex:1;min-height:0;overflow:auto;padding:12px max(3vw,12px);display:flex;flex-direction:column}
 .right{flex:none;display:flex;flex-direction:column}
-#score.x{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.pc{background:var(--pan);border:2px solid var(--line);border-radius:16px;padding:10px 14px 12px}
+#score.x{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:10px}
+.pc{position:relative;container-type:size;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;background:var(--pan);border:2px solid var(--line);border-radius:16px;padding:8px 12px}
 .pc.act{background:var(--red);border-color:var(--red)}
 .pn{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:17px}
 .pn .av{width:40px;height:40px;margin-right:2px;background:rgba(0,0,0,.25)}
@@ -155,10 +158,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .winav{width:120px;height:120px;border-radius:50%;overflow:hidden;background:var(--red);justify-self:center}
 .pn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lg{font:700 17px var(--d);opacity:.85;flex:none}
-.rest{font:700 clamp(54px,15vw,124px)/1.02 var(--d);font-variant-numeric:tabular-nums}
+.pi{display:grid;grid-template-areas:"n" "r" "s";align-items:center}
+.pn{grid-area:n}.ps{grid-area:s}
+.rest{grid-area:r;font:700 clamp(28px,6vh,72px)/1 var(--d);font-size:clamp(22px,min(calc(100cqh - 52px),50cqw),150px);font-variant-numeric:tabular-nums}
+@container (max-height:84px) and (min-width:140px){.pi{grid-template-areas:"n r" "s r";grid-template-columns:minmax(0,1fr) auto;column-gap:8px}.pi .rest{font-size:clamp(22px,min(calc(100cqh - 14px),31cqw),150px)}.pi .ps{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pi .pn .av{display:none}}
+@container (max-width:139.9px){.pi .pn .av{display:none}}
+@container (max-height:110px) and (max-width:139.9px){.pi .ps{display:none}.pi .rest{font-size:clamp(20px,min(calc(100cqh - 30px),48cqw),150px)}}
 .ps{font-size:14px;opacity:.85}
 .pc.act .ps,.pc.act .lg{opacity:1}
-.tag{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;background:var(--bg);color:var(--ink);border-radius:6px;padding:1px 7px}
+.tag{position:absolute;right:8px;bottom:8px;font-size:13px;font-weight:700;background:var(--bg);color:var(--ink);border-radius:6px;padding:1px 7px}
 #score.c{display:grid;gap:4px 6px;align-items:center}
 .ch{border-radius:14px;padding:8px 10px;background:var(--pan);border:2px solid var(--line);text-align:center}
 .ch.act{background:var(--red);border-color:var(--red)}
@@ -197,6 +205,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .pad .w3{grid-column:span 3}
 .pad.c button{min-height:clamp(56px,10vh,100px);font-size:clamp(24px,3.8vh,34px)}
 .co .h2{font-size:13px;font-weight:500}
+#score.x.many{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+#score.x.many .pc{padding:6px 10px 8px;border-radius:12px}
+#score.x.many .pn .lg{font-size:13px}
+#score.x.many .pn{font-size:14px}
+#score.x.many .pn .av{width:26px;height:26px}
+#score.x.many .ps{font-size:12px}
+#score.c.vmany .ch{padding:3px 4px;border-radius:10px}
+#score.c.vmany .ch b{font-size:12px}
+#score.c.vmany .ch small{display:none}
+#score.c.vmany .cs{font-size:clamp(16px,3vh,24px)}
+#score.c.vmany{gap:3px 3px}
 .pad.c .ms,.pad .ms{font:600 clamp(14px,3.8vw,18px) Inter,sans-serif}
 .pad .bl{background:#2d1c1b}
 .pad .ms{background:var(--pan);border:2px solid var(--line);font:600 clamp(13px,3.4vw,17px) Inter,sans-serif}
@@ -374,7 +393,7 @@ const avH=p=>AV[p.av]?'<span class="av">'+AV[p.av]+'</span>':'';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const KEY='180-zaehler-v1';
-let S={mode:'501',inR:'straight',outR:'double',cPts:'0',legs:'1',n:2,names:['Louis','Papa','',''],av:['louis','papa','',''],starter:'0',dbl:'m',snd:'1'};
+let S={mode:'501',inR:'straight',outR:'double',cPts:'0',legs:'1',n:2,names:['Louis','Papa','','','','','',''],av:['louis','papa','','','','','',''],starter:'0',dbl:'m',snd:'1'};
 let G=null,U=[],mod=null;
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,G,U:U.slice(-80)}))}catch(e){}}
@@ -407,7 +426,7 @@ function renderSetup(){
   const c=S.mode==='cricket';
   $('optX').style.display=c?'none':'grid';$('optC').hidden=!c;
   $('inHint').textContent=IN_H[S.inR];$('outHint').textContent=OUT_H[S.outR];$('cHint').textContent=C_H[S.cPts];
-  $('pCount').value=S.n;$('pMinus').disabled=S.n<=1;$('pPlus').disabled=S.n>=4;
+  $('pCount').value=S.n+(S.n===1?' Spieler':' Spieler');$('pMinus').disabled=S.n<=1;$('pPlus').disabled=S.n>=8;
   const nm=$('names');
   if(nm.children.length!==S.n){
     nm.innerHTML=[...Array(S.n)].map((_,i)=>`<label for="n${i}"><button type="button" class="avb" data-av="${i}" aria-label="Figur für Spieler ${i+1} wechseln"></button><input id="n${i}" data-i="${i}" autocomplete="off" maxlength="16" placeholder="Spieler ${i+1}"></label>`).join('');
@@ -432,7 +451,7 @@ $('pickG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('pickNo').addEventListener('click',()=>{$('pick').hidden=true});
 $('names').addEventListener('input',e=>{const i=+e.target.dataset.i;S.names[i]=e.target.value;save();renderStarter()});
 $('pMinus').addEventListener('click',()=>{if(S.n>1){S.n--;save();renderSetup()}});
-$('pPlus').addEventListener('click',()=>{if(S.n<4){S.n++;save();renderSetup()}});
+$('pPlus').addEventListener('click',()=>{if(S.n<8){S.n++;save();renderSetup()}});
 $('resBtn').addEventListener('click',()=>show('game'));
 function begin(starter){
   G=newGame(S,starter);U=[];mod=null;save();show('game');
@@ -486,13 +505,13 @@ function renderGame(){
   $('game').classList.toggle('cri',!x);
   const sc=$('score');
   if(x){
-    sc.className='x';sc.style.gridTemplateColumns='';
-    sc.innerHTML=G.p.map((p,i)=>`<div class="pc${i===G.cur&&!G.over?' act':''}"><div class="pn"><span class="nm">${avH(p)}<span>${esc(p.name)}</span></span><span class="lg">${legTxt(p)}</span></div><div class="rest">${p.rest}</div><div class="ps">Ø ${avg(p)} · ${p.st.d} Darts</div>${p.isIn?'':'<span class="tag">noch nicht drin</span>'}</div>`).join('');
+    sc.className='x'+(n>4?' many':'');sc.style.gridTemplateColumns='repeat('+(n<=3?n:n===4?2:Math.ceil(n/2))+',minmax(0,1fr))';
+    sc.innerHTML=G.p.map((p,i)=>`<div class="pc${i===G.cur&&!G.over?' act':''}"><div class="pi"><div class="pn"><span class="nm">${avH(p)}<span>${esc(p.name)}</span></span><span class="lg">${legTxt(p)}</span></div><div class="rest">${p.rest}</div><div class="ps">Ø ${avg(p)}${n>4?'':' · '+p.st.d+' Darts'}</div>${p.isIn?'':'<span class="tag">noch nicht drin</span>'}</div></div>`).join('');
   }else{
-    sc.className='c'+(n>2?' many':'');
+    sc.className='c'+(n>2?' many':'')+(n>4?' vmany':'');
     const cols=n===2?[0,'n',1]:['n',...G.p.map((_,i)=>i)];
     sc.style.gridTemplateColumns=cols.map(c=>c==='n'?'auto':'minmax(0,1fr)').join(' ');
-    const head=c=>{if(c==='n')return'<div></div>';const p=G.p[c];return`<div class="ch${c===G.cur&&!G.over?' act':''}"><span class="chn">${avH(p)}<b>${esc(p.name)}</b></span>${G.pts?`<span class="cs">${p.score}</span>`:''}<small>MPR ${mpr(p)}${G.legsToWin>1?' · Legs '+p.legs:''}</small></div>`};
+    const head=c=>{if(c==='n')return'<div></div>';const p=G.p[c];return`<div class="ch${c===G.cur&&!G.over?' act':''}"><span class="chn">${avH(p)}<b title="${esc(p.name)}">${esc(n>4?p.name.slice(0,3):p.name)}</b></span>${G.pts?`<span class="cs">${p.score}</span>`:''}<small>MPR ${mpr(p)}${G.legsToWin>1?' · Legs '+p.legs:''}</small></div>`};
     let h=cols.map(head).join('');
     for(const T of TARGETS){
       const dead=G.p.every(p=>(p.marks[T]||0)>=3);
@@ -500,6 +519,7 @@ function renderGame(){
     }
     sc.innerHTML=h;
   }
+  {const a=sc.querySelector('.act');if(a&&n>4)a.scrollIntoView({block:'nearest'})}
   $('who').textContent=cur.name;$('whoAv').innerHTML=avH(cur);
   $('slots').innerHTML=[0,1,2].map(i=>{const d=t.d[i];return`<div class="slot${d?' f':''}${i===t.d.length?' nx':''}">${d?esc(d.l):''}</div>`}).join('');
   $('tsum').textContent=x?String(t.d.reduce((s,d)=>s+d.v,0)):t.d.reduce((s,d)=>s+d.h,0)+'×';
@@ -664,7 +684,7 @@ function showResult(){
   $('resT').innerHTML='<thead><tr>'+hd.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+rows+'</tbody>';
   $('res').hidden=false;
 }
-$('again').addEventListener('click',()=>{const nm=G.p.map(p=>p.name),n=nm.length,st=(G.first+1)%n;S.names=[...nm,'','','',''].slice(0,4);S.av=[...G.p.map(p=>p.av),'','','',''].slice(0,4);S.n=n;begin(st)});
+$('again').addEventListener('click',()=>{const nm=G.p.map(p=>p.name),n=nm.length,st=(G.first+1)%n;S.names=[...nm,...Array(8).fill('')].slice(0,8);S.av=[...G.p.map(p=>p.av),...Array(8).fill('')].slice(0,8);S.n=n;begin(st)});
 $('newg').addEventListener('click',()=>{$('res').hidden=true;G=null;U=[];save();show('setup')});
 $('newBtn').addEventListener('click',()=>{if(!G||G.over){G=null;save();show('setup');return}$('dlgT').textContent='Aktuelles Spiel beenden? Es wird nicht in der Statistik gezählt.';$('dlgYes').textContent='Spiel beenden';$('dlg').dataset.act='game';$('dlg').hidden=false;$('dlgNo').focus()});
 $('dlgNo').addEventListener('click',()=>{$('dlg').hidden=true});
@@ -675,6 +695,7 @@ function start(d){
   if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
   if(s){if(s.S)S={...S,...s.S};G=s.G||null;U=Array.isArray(s.U)?s.U:[]}
   if(!Array.isArray(S.av))S.av=['louis','papa','',''];
+  S.names=[...(S.names||[]),...Array(8).fill('')].slice(0,8);S.av=[...S.av,...Array(8).fill('')].slice(0,8);
   if(S.mode==='701')S.mode='501';if(!S.dbl)S.dbl='m';if(!S.snd)S.snd='1';
   show(G&&!G.over?'game':'setup');
 }
