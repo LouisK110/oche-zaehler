@@ -518,8 +518,8 @@ function renderGame(){
 /* Ton */
 const SPK_ON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const SPK_OFF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
-const SND={s180:'sounds/180.mp3',s170:'sounds/170.mp3',ton:'sounds/tonplus.mp3',bnb:'sounds/bnb.mp3',w1:'sounds/win1.mp3',w2:'sounds/win2.mp3',w3:'sounds/win3.mp3',w4:'sounds/win4.mp3',w5:'sounds/win5.mp3'};
-const SAY={s180:'One hundred and eighty!',s170:'The Big Fish! One hundred and seventy!',ton:'Ton plus finish!',bnb:'Bed and breakfast. Classic.',w1:'Game shot, and the match!',w2:'Game shot! And what a performance!',w3:'Champion of the oche!',w4:'Game shot! Get in there!',w5:'Ladies and gentlemen, we have a winner!'};
+const SND={s180:'sounds/180.mp3',s170:'sounds/170.mp3',ton:'sounds/tonplus.mp3',bnb:'sounds/classic.mp3',w1:'sounds/win1.mp3',w2:'sounds/win2.mp3',w3:'sounds/win3.mp3',w4:'sounds/win4.mp3',w5:'sounds/win5.mp3'};
+const SAY={s180:'One hundred and eighty!',s170:'The Big Fish! One hundred and seventy!',ton:'Ton plus finish!',bnb:'Classic.',w1:'Game shot, and the match!',w2:'Game shot! And what a performance!',w3:'Champion of the oche!',w4:'Game shot! Get in there!',w5:'Ladies and gentlemen, we have a winner!'};
 let AC=null;const BUF={};
 function ac(){
   if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
@@ -606,8 +606,8 @@ function commit(d,delay){
   if(x&&!won&&lab3.length===3&&!msgs.includes('Bust')&&[...lab3].sort().join()==='1,20,5')fx.push('bnb');
   if(G.over)fx.push('win');
   const run=()=>{fxT=null;holdRes=false;
-    if(msgs.length)flash(fx.includes('bnb')?'Bed & Breakfast':msgs[msgs.length-1],msgs.includes('180!'));
-    else if(fx.includes('bnb'))flash('Bed & Breakfast');
+    if(msgs.length)flash(fx.includes('bnb')?'Classic.':msgs[msgs.length-1],msgs.includes('180!'));
+    else if(fx.includes('bnb'))flash('Classic.');
     let t=0;for(const k of fx){if(k==='win'&&fx.length>1)t+=2.2;sound(k,t)}
     if(G.over)renderGame();
   };
