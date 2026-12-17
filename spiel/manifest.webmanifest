@@ -1,7 +1,7 @@
 {
   "name": "180! Darts",
   "short_name": "180!",
-  "description": "Darts-Zähler zum Eintippen: 301, 501, 701 und Cricket.",
+  "description": "Darts-Zähler zum Eintippen: 301, 501 und Cricket.",
   "lang": "de",
   "id": "./",
   "start_url": "./",
