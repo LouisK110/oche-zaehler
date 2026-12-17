@@ -604,7 +604,7 @@ function commit(d,delay){
   if(msgs.includes('180!'))fx.push('s180');
   if(x&&won){if(tr===170)fx.push('s170');else if(tr>=100)fx.push('ton')}
   if(x&&!won&&lab3.length===3&&!msgs.includes('Bust')&&[...lab3].sort().join()==='1,20,5')fx.push('bnb');
-  if(G.over)fx.push('win');
+  if(won)fx.push('win');
   const run=()=>{fxT=null;holdRes=false;
     if(msgs.length)flash(fx.includes('bnb')?'Classic.':msgs[msgs.length-1],msgs.includes('180!'));
     else if(fx.includes('bnb'))flash('Classic.');
