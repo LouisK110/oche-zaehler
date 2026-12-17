@@ -161,7 +161,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .pi{display:grid;grid-template-areas:"n" "r" "s";align-items:center}
 .pn{grid-area:n}.ps{grid-area:s}
 .rest{grid-area:r;font:700 clamp(28px,6vh,72px)/1 var(--d);font-size:clamp(22px,min(calc(100cqh - 52px),50cqw),150px);font-variant-numeric:tabular-nums}
-@container (max-height:84px) and (min-width:140px){.pi{grid-template-areas:"n r" "s r";grid-template-columns:minmax(0,1fr) auto;column-gap:8px}.pi .rest{font-size:clamp(22px,min(calc(100cqh - 14px),31cqw),150px)}.pi .ps{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pi .pn .av{display:none}}
+@container (max-height:104px) and (min-width:140px){.pi{grid-template-areas:"n r" "s r";grid-template-columns:minmax(0,1fr) auto;column-gap:8px}.pi .rest{font-size:clamp(22px,min(calc(100cqh - 14px),31cqw),150px)}.pi .ps{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pi .pn .av{display:none}}
 @container (max-width:139.9px){.pi .pn .av{display:none}}
 @container (max-height:110px) and (max-width:139.9px){.pi .ps{display:none}.pi .rest{font-size:clamp(20px,min(calc(100cqh - 30px),48cqw),150px)}}
 .ps{font-size:14px;opacity:.85}
@@ -205,6 +205,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .pad .w3{grid-column:span 3}
 .pad.c button{min-height:clamp(56px,10vh,100px);font-size:clamp(24px,3.8vh,34px)}
 .co .h2{font-size:13px;font-weight:500}
+#game.tight .pad button{min-height:clamp(40px,6.4vh,72px)}
+#game.tight .pad{gap:5px;padding-top:4px}
 #score.x.many{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
 #score.x.many .pc{padding:6px 10px 8px;border-radius:12px}
 #score.x.many .pn .lg{font-size:13px}
@@ -502,7 +504,7 @@ function renderGame(){
   syncStats();
   const x=G.mode==='x01',n=G.p.length,cur=G.p[G.cur],t=G.turn,lt=G.legsToWin;
   $('info').textContent=(x?G.start+' · '+(G.inR==='double'?'Double In · ':'')+OUT_L[G.outR]:'Cricket '+(G.pts?'mit':'ohne')+' Punkte')+' · '+lt+(lt>1?' Legs':' Leg')+' zum Sieg';
-  $('game').classList.toggle('cri',!x);
+  $('game').classList.toggle('cri',!x);$('game').classList.toggle('tight',x&&n>=3);
   const sc=$('score');
   if(x){
     sc.className='x'+(n>4?' many':'');sc.style.gridTemplateColumns='repeat('+(n<=3?n:n===4?2:Math.ceil(n/2))+',minmax(0,1fr))';
